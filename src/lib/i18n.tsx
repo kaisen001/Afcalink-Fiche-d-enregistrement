@@ -1,17 +1,20 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { translate, type TranslationKey } from "./translations";
 
 export type Lang = "fr" | "en";
 
 interface LanguageContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: "fr",
   setLang: () => {},
+  t: (key) => key,
 });
 
 const STORAGE_KEY = "afcalink_lang";
@@ -28,7 +31,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-  }, []);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = (next: Lang) => {
     setLangState(next);
@@ -39,8 +43,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const value = useMemo<LanguageContextValue>(
+    () => ({
+      lang,
+      setLang,
+      t: (key, vars) => translate(lang, key, vars),
+    }),
+    [lang]
+  );
+
   return (
-    <LanguageContext.Provider value={{ lang, setLang }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

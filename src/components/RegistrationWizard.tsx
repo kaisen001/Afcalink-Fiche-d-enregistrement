@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CloudOff,
+  MessageCircle,
   RefreshCw,
   Wifi,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import {
   saveLocalDraft,
   syncOfflineQueue,
 } from "@/lib/offline-queue";
+import { useLanguage } from "@/lib/i18n";
 
 const CAMEROON_REGIONS = [
   "Adamaoua",
@@ -70,15 +72,6 @@ const CAMEROON_UNIVERSITIES = [
   "Autre",
 ];
 
-const STEPS = [
-  "Informations personnelles",
-  "Localisation",
-  "Parcours académique",
-  "Projet d'études",
-  "Informations complémentaires",
-  "Vérification et consentement",
-];
-
 const INITIAL_DATA: RegistrationFormData = {
   campaignCode: "NORD-2026-01",
   registeredBy: "",
@@ -117,8 +110,17 @@ const INITIAL_DATA: RegistrationFormData = {
 };
 
 export default function RegistrationWizard() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const urlCampaign = searchParams.get("campaign");
+  const STEPS = [
+    t("stepPersonal"),
+    t("stepLocation"),
+    t("stepAcademic"),
+    t("stepProject"),
+    t("stepExtra"),
+    t("stepReview"),
+  ];
 
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<RegistrationFormData>(INITIAL_DATA);
@@ -189,65 +191,65 @@ export default function RegistrationWizard() {
 
   const validateStep = (currentStep: number): string | null => {
     if (currentStep === 0) {
-      if (!form.lastName.trim()) return "Veuillez renseigner votre nom.";
-      if (!form.firstName.trim()) return "Veuillez renseigner votre prénom.";
-      if (!form.birthDate) return "Veuillez renseigner votre date de naissance.";
-      if (!form.nationality.trim()) return "Veuillez renseigner votre nationalité.";
+      if (!form.lastName.trim()) return t("errLastName");
+      if (!form.firstName.trim()) return t("errFirstName");
+      if (!form.birthDate) return t("errBirthDate");
+      if (!form.nationality.trim()) return t("errNationality");
       const cleanPhone = form.phone.replace(/\s+/g, "");
       if (cleanPhone.length < 8)
-        return "Veuillez renseigner un numéro de téléphone valide (au moins 8 chiffres).";
+        return t("errPhone");
       const cleanWhatsapp = (
         form.whatsappSameAsPhone ? form.phone : form.whatsapp
       ).replace(/\s+/g, "");
       if (cleanWhatsapp.length < 8)
-        return "Veuillez renseigner un numéro WhatsApp valide (au moins 8 chiffres).";
+        return t("errWhatsapp");
       if (
         form.email.trim() &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
       ) {
-        return "Veuillez saisir une adresse e-mail valide.";
+        return t("errEmail");
       }
     }
 
     if (currentStep === 1) {
-      if (!form.region.trim()) return "Veuillez sélectionner votre région.";
+      if (!form.region.trim()) return t("errRegion");
       if (!form.department.trim())
-        return "Veuillez renseigner votre département.";
+        return t("errDepartment");
       if (!form.city.trim())
-        return "Veuillez renseigner votre ville / arrondissement.";
+        return t("errCity");
       if (!form.neighborhood.trim())
-        return "Veuillez renseigner votre quartier.";
+        return t("errNeighborhood");
       if (!form.currentInstitution.trim())
-        return "Veuillez sélectionner votre université actuelle.";
+        return t("errUniversity");
     }
 
     if (currentStep === 2) {
       if (!form.lastDiploma.trim())
-        return "Veuillez renseigner votre dernier diplôme ou niveau actuel.";
+        return t("errDiploma");
       if (!form.academicField.trim())
-        return "Veuillez renseigner votre filière ou spécialité.";
+        return t("errAcademicField");
     }
 
     if (currentStep === 3) {
       if (!form.destination)
-        return "Veuillez sélectionner une destination souhaitée.";
+        return t("errDestination");
       if (!form.targetDegree)
-        return "Veuillez sélectionner le niveau recherché.";
+        return t("errTargetDegree");
       if (!form.desiredField.trim())
-        return "Veuillez renseigner le domaine d'études souhaité.";
+        return t("errDesiredField");
       if (!form.targetDeparture)
-        return "Veuillez sélectionner la période de départ envisagée.";
+        return t("errDeparture");
       if (!form.fundingMode)
-        return "Veuillez sélectionner le mode de financement envisagé.";
+        return t("errFunding");
     }
 
     if (currentStep === 4) {
       if (!form.englishLevel)
-        return "Veuillez sélectionner votre niveau d'anglais.";
+        return t("errEnglish");
       if (!form.frenchLevel)
-        return "Veuillez sélectionner votre niveau de français.";
+        return t("errFrench");
       if (form.priorScholarship && !form.priorScholarshipDetails.trim()) {
-        return "Veuillez préciser la bourse déjà obtenue.";
+        return t("errScholarshipDetails");
       }
     }
 
@@ -267,7 +269,7 @@ export default function RegistrationWizard() {
   const handleSubmit = async () => {
     setError(null);
     if (!form.consentGiven) {
-      setError("Veuillez accepter le traitement de vos données pour continuer.");
+      setError(t("errConsent"));
       return;
     }
 
@@ -298,25 +300,45 @@ export default function RegistrationWizard() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Erreur lors de l'envoi du formulaire.");
+        setError(data.error || t("errSubmit"));
         return;
       }
 
       clearLocalDraft();
+
+      // Dual destination (final flow):
+      // 1) Admin dashboard — already saved via /api/registrations (Supabase)
+      // 2) Agency WhatsApp — open chat with the filled form so the student can tap Send
       const agencyPhone = (
         process.env.NEXT_PUBLIC_AGENCY_WHATSAPP || ""
       ).replace(/\D/g, "");
 
-      // Dual destination:
-      // 1) Admin dashboard (already saved in Supabase above)
-      // 2) WhatsApp — use location.assign (not window.open) so browsers do not block it
+      const fundingLabels: Record<string, string> = {
+        bourse_partielle: t("fundingPartial"),
+        bourse_complete: t("fundingComplete"),
+        bourse_totale: t("fundingTotal"),
+      };
+      const destinationLabels: Record<string, string> = {
+        chine: t("destChina"),
+        canada: t("destCanada"),
+        france: t("destFrance"),
+      };
+      const degreeLabels: Record<string, string> = {
+        formation_professionnelle: t("degreeVocational"),
+        licence: t("degreeLicence"),
+        master: t("degreeMaster"),
+        doctorat: t("degreePhd"),
+        autre: t("degreeOther"),
+      };
+
+      let whatsappUrl: string | undefined;
       if (agencyPhone) {
         const lines = [
           `*NOUVELLE PRÉINSCRIPTION AFCALINK TRAVEL*`,
           `Référence : *${data.referenceCode}*`,
           `Campagne : ${form.campaignCode || "Direct"}`,
           ``,
-          `*Candidat :* ${form.firstName} ${form.lastName} (${form.gender})`,
+          `*Candidat :* ${form.firstName} ${form.lastName} (${form.gender === "M" ? t("genderMale") : t("genderFemale")})`,
           `*Téléphone :* ${form.phone}`,
           `*WhatsApp :* ${payload.whatsapp}`,
           form.email ? `*E-mail :* ${form.email}` : null,
@@ -326,33 +348,30 @@ export default function RegistrationWizard() {
             : null,
           `*Diplôme / Niveau :* ${form.lastDiploma}${form.academicField ? ` (${form.academicField})` : ""}`,
           ``,
-          `*Destination :* ${form.destination.toUpperCase()}`,
-          `*Niveau recherché :* ${form.targetDegree}`,
+          `*Destination :* ${destinationLabels[form.destination] || form.destination}`,
+          `*Niveau recherché :* ${degreeLabels[form.targetDegree] || form.targetDegree}`,
           `*Domaine :* ${form.desiredField}`,
           `*Départ envisagé :* ${form.targetDeparture}`,
-          `*Financement :* ${form.fundingMode}`,
+          `*Financement :* ${fundingLabels[form.fundingMode] || form.fundingMode}`,
         ].filter(Boolean);
 
-        const whatsappUrl = `https://wa.me/${agencyPhone}?text=${encodeURIComponent(
+        whatsappUrl = `https://wa.me/${agencyPhone}?text=${encodeURIComponent(
           lines.join("\n")
         )}`;
 
-        setResult({
-          mode: "sent",
-          referenceCode: data.referenceCode,
-          whatsappUrl,
-        });
-
-        // Small delay so the success screen can paint, then open WhatsApp
-        window.setTimeout(() => {
+        // Open WhatsApp immediately (same user gesture chain) so the app chat opens
+        const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        if (!popup) {
+          // Popup blocked → navigate this tab to WhatsApp
           window.location.assign(whatsappUrl);
-        }, 900);
-        return;
+          return;
+        }
       }
 
       setResult({
         mode: "sent",
         referenceCode: data.referenceCode,
+        whatsappUrl,
       });
     } catch {
       enqueueRegistration(payload, clientSubmissionId);
@@ -371,25 +390,31 @@ export default function RegistrationWizard() {
           <>
             <CheckCircle2 className="h-14 w-14 text-emerald-600 mx-auto mb-4" />
             <h2 className="text-2xl font-extrabold text-navy-800 mb-2">
-              Préinscription enregistrée !
+              {t("formSuccessTitle")}
             </h2>
-            <p className="text-sm text-slate-600 mb-6 max-w-md mx-auto">
-              Merci pour votre inscription. Votre fiche a été enregistrée dans
-              le tableau de bord AFCALINK et va s&apos;ouvrir sur{" "}
-              <strong>WhatsApp</strong> pour le suivi avec notre équipe.
+            <p className="text-sm text-slate-600 mb-4 max-w-md mx-auto">
+              {t("formSuccessBody")}
             </p>
+            {result.whatsappUrl && (
+              <a
+                href={result.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mb-6 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
+              >
+                <MessageCircle className="h-4 w-4" />
+                {t("formWhatsAppCta")}
+              </a>
+            )}
           </>
         ) : (
           <>
             <CloudOff className="h-14 w-14 text-amber-500 mx-auto mb-4" />
             <h2 className="text-2xl font-extrabold text-navy-800 mb-2">
-              Enregistré en attente d&apos;envoi
+              {t("formQueuedTitle")}
             </h2>
             <p className="text-sm text-slate-600 mb-6">
-              Votre connexion est indisponible. La fiche est sauvegardée sur cet
-              appareil et sera synchronisée dès le retour du réseau. Votre
-              numéro d&apos;enregistrement sera attribué après confirmation du
-              serveur.
+              {t("formQueuedBody")}
             </p>
           </>
         )}
@@ -407,7 +432,7 @@ export default function RegistrationWizard() {
             }}
             className="rounded-xl bg-gold-500 px-5 py-2.5 text-sm font-bold text-navy-900 hover:bg-gold-600 transition-colors"
           >
-            Nouvelle préinscription
+            {t("formNew")}
           </button>
         </div>
       </div>
@@ -438,7 +463,7 @@ export default function RegistrationWizard() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-            Synchroniser
+            {t("formSync")}
           </button>
         </div>
       )}
@@ -447,7 +472,7 @@ export default function RegistrationWizard() {
       <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
         <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
           <span>
-            Étape {step + 1} sur {STEPS.length} —{" "}
+            {t("formStepOf", { current: step + 1, total: STEPS.length })}{" "}
             <span className="text-navy-800">{STEPS[step]}</span>
           </span>
           <span>{progress}%</span>
@@ -460,7 +485,7 @@ export default function RegistrationWizard() {
         </div>
         {form.campaignCode && (
           <p className="text-xs text-slate-500 mt-2">
-            Campagne associée :{" "}
+            {t("formCampaign")} :{" "}
             <span className="font-semibold text-navy-800">
               {form.campaignCode}
             </span>
@@ -473,27 +498,27 @@ export default function RegistrationWizard() {
         {step === 0 && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nom *">
+              <Field label={t("labelLastName")}>
                 <input
                   required
                   value={form.lastName}
                   onChange={(e) => update("lastName", e.target.value)}
                   className="input"
-                  placeholder="Ex. OUMAROU"
+                  placeholder={t("phLastName")}
                 />
               </Field>
-              <Field label="Prénom(s) *">
+              <Field label={t("labelFirstName")}>
                 <input
                   required
                   value={form.firstName}
                   onChange={(e) => update("firstName", e.target.value)}
                   className="input"
-                  placeholder="Ex. Aminata"
+                  placeholder={t("phFirstName")}
                 />
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Sexe *">
+              <Field label={t("labelGender")}>
                 <select
                   value={form.gender}
                   onChange={(e) =>
@@ -501,11 +526,11 @@ export default function RegistrationWizard() {
                   }
                   className="input"
                 >
-                  <option value="M">Masculin</option>
-                  <option value="F">Féminin</option>
+                  <option value="M">{t("genderMale")}</option>
+                  <option value="F">{t("genderFemale")}</option>
                 </select>
               </Field>
-              <Field label="Date de naissance *">
+              <Field label={t("labelBirthDate")}>
                 <input
                   type="date"
                   required
@@ -514,7 +539,7 @@ export default function RegistrationWizard() {
                   className="input"
                 />
               </Field>
-              <Field label="Nationalité *">
+              <Field label={t("labelNationality")}>
                 <input
                   required
                   value={form.nationality}
@@ -524,17 +549,17 @@ export default function RegistrationWizard() {
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Téléphone *">
+              <Field label={t("labelPhone")}>
                 <input
                   type="tel"
                   required
                   value={form.phone}
                   onChange={(e) => update("phone", e.target.value)}
                   className="input"
-                  placeholder="+237 6XX XXX XXX"
+                  placeholder={t("phPhone")}
                 />
               </Field>
-              <Field label="WhatsApp *">
+              <Field label={t("labelWhatsapp")}>
                 <input
                   type="tel"
                   required
@@ -542,7 +567,7 @@ export default function RegistrationWizard() {
                   value={form.whatsappSameAsPhone ? form.phone : form.whatsapp}
                   onChange={(e) => update("whatsapp", e.target.value)}
                   className="input disabled:bg-slate-100"
-                  placeholder="+237 6XX XXX XXX"
+                  placeholder={t("phPhone")}
                 />
                 <label className="mt-1.5 flex items-center gap-2 text-xs text-slate-600">
                   <input
@@ -552,17 +577,17 @@ export default function RegistrationWizard() {
                       update("whatsappSameAsPhone", e.target.checked)
                     }
                   />
-                  Identique au numéro de téléphone
+                  {t("labelWhatsappSame")}
                 </label>
               </Field>
             </div>
-            <Field label="Adresse e-mail (facultative)">
+            <Field label={t("labelEmail")}>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
                 className="input"
-                placeholder="etudiant@exemple.com"
+                placeholder={t("phEmail")}
               />
             </Field>
           </>
@@ -571,7 +596,7 @@ export default function RegistrationWizard() {
         {step === 1 && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Région *">
+              <Field label={t("labelRegion")}>
                 <select
                   value={form.region}
                   onChange={(e) => update("region", e.target.value)}
@@ -585,7 +610,7 @@ export default function RegistrationWizard() {
                 </select>
               </Field>
 
-              <Field label="Département">
+              <Field label={t("labelDepartment")}>
                 {isNorthRegion ? (
                   <select
                     value={form.department}
@@ -603,14 +628,14 @@ export default function RegistrationWizard() {
                     value={form.department}
                     onChange={(e) => update("department", e.target.value)}
                     className="input"
-                    placeholder="Département"
+                    placeholder={t("phDepartment")}
                   />
                 )}
               </Field>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Ville / Arrondissement *">
+              <Field label={t("labelCity")}>
                 {isNorthRegion ? (
                   <select
                     value={form.city}
@@ -629,11 +654,11 @@ export default function RegistrationWizard() {
                     value={form.city}
                     onChange={(e) => update("city", e.target.value)}
                     className="input"
-                    placeholder="Ville / Arrondissement"
+                    placeholder={t("phCity")}
                   />
                 )}
               </Field>
-              <Field label="Quartier">
+              <Field label={t("labelNeighborhood")}>
                 <input
                   value={form.neighborhood}
                   onChange={(e) => update("neighborhood", e.target.value)}
@@ -642,13 +667,13 @@ export default function RegistrationWizard() {
               </Field>
             </div>
 
-            <Field label="Université actuelle">
+            <Field label={t("labelUniversity")}>
               <select
                 value={form.currentInstitution}
                 onChange={(e) => update("currentInstitution", e.target.value)}
                 className="input"
               >
-                <option value="">-- Sélectionner une université --</option>
+                <option value="">{t("labelSelectUniversity")}</option>
                 {CAMEROON_UNIVERSITIES.map((uni) => (
                   <option key={uni} value={uni}>
                     {uni}
@@ -662,21 +687,21 @@ export default function RegistrationWizard() {
         {step === 2 && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Dernier diplôme obtenu ou niveau actuel *">
+              <Field label={t("labelLastDiploma")}>
                 <input
                   required
                   value={form.lastDiploma}
                   onChange={(e) => update("lastDiploma", e.target.value)}
                   className="input"
-                  placeholder="Ex. Baccalauréat, Licence 3..."
+                  placeholder={t("phDiploma")}
                 />
               </Field>
-              <Field label="Filière ou spécialité">
+              <Field label={t("labelField")}>
                 <input
                   value={form.academicField}
                   onChange={(e) => update("academicField", e.target.value)}
                   className="input"
-                  placeholder="Ex. Informatique, Droit, Sciences..."
+                  placeholder={t("phAcademicField")}
                 />
               </Field>
             </div>
@@ -686,7 +711,7 @@ export default function RegistrationWizard() {
         {step === 3 && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Destination souhaitée *">
+              <Field label={t("labelDestination")}>
                 <select
                   value={form.destination}
                   onChange={(e) =>
@@ -697,12 +722,12 @@ export default function RegistrationWizard() {
                   }
                   className="input"
                 >
-                  <option value="chine">Chine</option>
-                  <option value="canada">Canada</option>
-                  <option value="france">France</option>
+                  <option value="chine">{t("destChina")}</option>
+                  <option value="canada">{t("destCanada")}</option>
+                  <option value="france">{t("destFrance")}</option>
                 </select>
               </Field>
-              <Field label="Niveau recherché *">
+              <Field label={t("labelTargetDegree")}>
                 <select
                   value={form.targetDegree}
                   onChange={(e) =>
@@ -714,36 +739,36 @@ export default function RegistrationWizard() {
                   className="input"
                 >
                   <option value="formation_professionnelle">
-                    Formation professionnelle
+                    {t("degreeVocational")}
                   </option>
-                  <option value="licence">Licence</option>
-                  <option value="master">Master</option>
-                  <option value="doctorat">Doctorat</option>
-                  <option value="autre">Autre</option>
+                  <option value="licence">{t("degreeLicence")}</option>
+                  <option value="master">{t("degreeMaster")}</option>
+                  <option value="doctorat">{t("degreePhd")}</option>
+                  <option value="autre">{t("degreeOther")}</option>
                 </select>
               </Field>
             </div>
-            <Field label="Domaine d'études souhaité *">
+            <Field label={t("labelDesiredField")}>
               <input
                 required
                 value={form.desiredField}
                 onChange={(e) => update("desiredField", e.target.value)}
                 className="input"
-                placeholder="Ex. Informatique, Médecine, Génie Civil..."
+                placeholder={t("phDesiredField")}
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Période de départ envisagée *">
+              <Field label={t("labelDeparture")}>
                 <select
                   value={form.targetDeparture}
                   onChange={(e) => update("targetDeparture", e.target.value)}
                   className="input"
                 >
-                  <option value="Mars 2027">Mars 2027</option>
-                  <option value="Septembre 2027">Septembre 2027</option>
+                  <option value="Mars 2027">{t("departureMarch")}</option>
+                  <option value="Septembre 2027">{t("departureSept")}</option>
                 </select>
               </Field>
-              <Field label="Mode de financement envisagé *">
+              <Field label={t("labelFunding")}>
                 <select
                   value={form.fundingMode}
                   onChange={(e) =>
@@ -754,9 +779,9 @@ export default function RegistrationWizard() {
                   }
                   className="input"
                 >
-                  <option value="bourse_partielle">Bourse partielle</option>
-                  <option value="bourse_complete">Bourse complète</option>
-                  <option value="bourse_totale">Bourse totale</option>
+                  <option value="bourse_partielle">{t("fundingPartial")}</option>
+                  <option value="bourse_complete">{t("fundingComplete")}</option>
+                  <option value="bourse_totale">{t("fundingTotal")}</option>
                 </select>
               </Field>
             </div>
@@ -766,7 +791,7 @@ export default function RegistrationWizard() {
         {step === 4 && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Niveau d'anglais *">
+              <Field label={t("labelEnglish")}>
                 <select
                   value={form.englishLevel}
                   onChange={(e) =>
@@ -777,13 +802,13 @@ export default function RegistrationWizard() {
                   }
                   className="input"
                 >
-                  <option value="debutant">Débutant</option>
-                  <option value="intermediaire">Intermédiaire</option>
-                  <option value="avance">Avancé</option>
-                  <option value="courant">Courant</option>
+                  <option value="debutant">{t("levelBeginner")}</option>
+                  <option value="intermediaire">{t("levelIntermediate")}</option>
+                  <option value="avance">{t("levelAdvanced")}</option>
+                  <option value="courant">{t("levelFluent")}</option>
                 </select>
               </Field>
-              <Field label="Niveau de français *">
+              <Field label={t("labelFrench")}>
                 <select
                   value={form.frenchLevel}
                   onChange={(e) =>
@@ -794,10 +819,10 @@ export default function RegistrationWizard() {
                   }
                   className="input"
                 >
-                  <option value="debutant">Débutant</option>
-                  <option value="intermediaire">Intermédiaire</option>
-                  <option value="avance">Avancé</option>
-                  <option value="courant">Courant</option>
+                  <option value="debutant">{t("levelBeginner")}</option>
+                  <option value="intermediaire">{t("levelIntermediate")}</option>
+                  <option value="avance">{t("levelAdvanced")}</option>
+                  <option value="courant">{t("levelFluent")}</option>
                 </select>
               </Field>
             </div>
@@ -809,12 +834,12 @@ export default function RegistrationWizard() {
                   checked={form.priorScholarship}
                   onChange={(e) => update("priorScholarship", e.target.checked)}
                 />
-                J&apos;ai déjà obtenu une bourse par le passé
+                {t("labelPriorScholarship")}
               </label>
             </div>
 
             {form.priorScholarship && (
-              <Field label="Précisions sur la bourse obtenue">
+              <Field label={t("labelPriorScholarshipDetails")}>
                 <input
                   value={form.priorScholarshipDetails}
                   onChange={(e) =>
@@ -831,22 +856,32 @@ export default function RegistrationWizard() {
           <div className="space-y-4">
             <div className="rounded-xl bg-slate-50 p-4 text-sm space-y-1.5 border border-slate-200">
               <p>
-                <strong>Candidat :</strong> {form.firstName} {form.lastName} (
-                {form.gender})
+                <strong>{t("reviewCandidate")} :</strong> {form.firstName}{" "}
+                {form.lastName} (
+                {form.gender === "M" ? t("genderMale") : t("genderFemale")})
               </p>
               <p>
-                <strong>Contact :</strong> {form.phone}
+                <strong>{t("reviewContact")} :</strong> {form.phone}
                 {form.email ? ` • ${form.email}` : ""}
               </p>
               <p>
-                <strong>Localisation :</strong> {form.city}, {form.department ? `${form.department}, ` : ""}{form.region}
+                <strong>{t("reviewLocation")} :</strong> {form.city}, {form.department ? `${form.department}, ` : ""}{form.region}
               </p>
               <p>
-                <strong>Diplôme :</strong> {form.lastDiploma}
+                <strong>{t("reviewDiploma")} :</strong> {form.lastDiploma}
               </p>
               <p>
-                <strong>Projet :</strong> {form.destination.toUpperCase()} —{" "}
-                {form.targetDegree} en {form.desiredField} ({form.targetDeparture})
+                <strong>{t("reviewProject")} :</strong>{" "}
+                {{
+                  chine: t("destChina"),
+                  canada: t("destCanada"),
+                  france: t("destFrance"),
+                }[form.destination] || form.destination}{" "}
+                — {form.desiredField} (
+                {form.targetDeparture === "Mars 2027"
+                  ? t("departureMarch")
+                  : t("departureSept")}
+                )
               </p>
             </div>
 
@@ -857,12 +892,7 @@ export default function RegistrationWizard() {
                 checked={form.consentGiven}
                 onChange={(e) => update("consentGiven", e.target.checked)}
               />
-              <span>
-                J&apos;accepte que mes informations soient traitées par{" "}
-                <strong>AFCALINK Travel</strong> dans le cadre du suivi de ma
-                demande d&apos;orientation académique. Aucune pièce sensible
-                (passeport, diplôme) n&apos;est exigée à cette étape.
-              </span>
+              <span>{t("labelConsent")}</span>
             </label>
           </div>
         )}
@@ -882,7 +912,7 @@ export default function RegistrationWizard() {
             className="inline-flex items-center gap-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
-            Précédent
+            {t("formPrev")}
           </button>
 
           {step < STEPS.length - 1 ? (
@@ -891,7 +921,7 @@ export default function RegistrationWizard() {
               onClick={handleNext}
               className="inline-flex items-center gap-1 rounded-xl bg-navy-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-700"
             >
-              Suivant
+              {t("formNext")}
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
@@ -901,7 +931,7 @@ export default function RegistrationWizard() {
               onClick={handleSubmit}
               className="inline-flex items-center gap-2 rounded-xl bg-gold-500 px-6 py-2.5 text-sm font-bold text-navy-900 hover:bg-gold-600 disabled:opacity-50"
             >
-              {submitting ? "Envoi en cours..." : "Valider ma préinscription"}
+              {submitting ? t("formSubmitting") : t("formSubmit")}
             </button>
           )}
         </div>

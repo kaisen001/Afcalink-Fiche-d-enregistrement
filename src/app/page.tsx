@@ -69,7 +69,7 @@ const HERO_SLIDES = [
 ];
 
 export default function HomePage() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const isFr = lang === "fr";
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -126,9 +126,7 @@ export default function HomePage() {
         {/* Slide Content */}
         <div className="relative z-10 max-w-4xl mx-auto px-10 sm:px-14 py-14 sm:py-24 text-center">
           <div className="mb-5">
-            <ComicBurstBadge
-              text={isFr ? "CAMPAGNE GRAND NORD" : "GRAND NORTH CAMPAIGN"}
-            />
+            <ComicBurstBadge text={t("homeCampaign")} />
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
             {isFr ? (
@@ -153,7 +151,7 @@ export default function HomePage() {
               href="/inscription"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 py-3.5 text-navy-900 font-bold hover:bg-gold-600 transition-colors shadow-lg"
             >
-              {isFr ? "Commencer ma préinscription" : "Start my pre-registration"}
+              {t("homeCta")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -189,14 +187,10 @@ export default function HomePage() {
             <div className="flex items-center gap-2 mb-2">
               <Globe className="h-5 w-5 text-gold-500 shrink-0" />
               <h2 className="font-bold text-base text-navy-800">
-                {isFr ? "Étudier en Chine" : "Study in China"}
+                {t("homeStudyChina")}
               </h2>
             </div>
-            <p className="text-sm text-slate-600">
-              {isFr
-                ? "Programmes en anglais ou chinois, bourses gouvernementales et universitaires (Licence, Master, Doctorat)."
-                : "Programs in English or Chinese, government and university scholarships (Bachelor's, Master's, PhD)."}
-            </p>
+            <p className="text-sm text-slate-600">{t("homeStudyChinaDesc")}</p>
           </div>
         </div>
 
@@ -210,14 +204,10 @@ export default function HomePage() {
             <div className="flex items-center gap-2 mb-2">
               <GraduationCap className="h-5 w-5 text-gold-500 shrink-0" />
               <h2 className="font-bold text-base text-navy-800">
-                {isFr ? "Étudier au Canada" : "Study in Canada"}
+                {t("homeStudyCanada")}
               </h2>
             </div>
-            <p className="text-sm text-slate-600">
-              {isFr
-                ? "Accompagnement vers les universités et collèges canadiens, orientation de filière et dossier académique."
-                : "Guidance to Canadian universities and colleges, program selection, and academic application support."}
-            </p>
+            <p className="text-sm text-slate-600">{t("homeStudyCanadaDesc")}</p>
           </div>
         </div>
 
@@ -231,14 +221,10 @@ export default function HomePage() {
             <div className="flex items-center gap-2 mb-2">
               <Landmark className="h-5 w-5 text-gold-500 shrink-0" />
               <h2 className="font-bold text-base text-navy-800">
-                {isFr ? "Étudier en France" : "Study in France"}
+                {t("homeStudyFrance")}
               </h2>
             </div>
-            <p className="text-sm text-slate-600">
-              {isFr
-                ? "Universités publiques, grandes écoles et accompagnement complet pour votre projet d'études en France."
-                : "Public universities, grandes écoles, and full guidance for your higher education project in France."}
-            </p>
+            <p className="text-sm text-slate-600">{t("homeStudyFranceDesc")}</p>
           </div>
         </div>
 
@@ -252,14 +238,10 @@ export default function HomePage() {
             <div className="flex items-center gap-2 mb-2">
               <ShieldCheck className="h-5 w-5 text-gold-500 shrink-0" />
               <h2 className="font-bold text-base text-navy-800">
-                {isFr ? "Accompagnement simple" : "Simple process"}
+                {t("homeSimple")}
               </h2>
             </div>
-            <p className="text-sm text-slate-600">
-              {isFr
-                ? "Préinscription rapide en 6 étapes, sans compte requis et sans pièce sensible. Suivi direct sur WhatsApp."
-                : "Fast 6-step pre-registration with no account or sensitive documents required. Direct follow-up on WhatsApp."}
-            </p>
+            <p className="text-sm text-slate-600">{t("homeSimpleDesc")}</p>
           </div>
         </div>
       </section>

@@ -5,7 +5,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/lib/i18n";
 
 export default function Navbar() {
-  const { lang } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <header className="bg-white text-navy-800 border-b border-slate-200 shadow-xs sticky top-0 z-40">
@@ -31,7 +31,7 @@ export default function Navbar() {
             href="/inscription"
             className="rounded-lg bg-navy-800 px-4 py-2 text-white font-semibold hover:bg-navy-700 transition-colors"
           >
-            {lang === "fr" ? "Préinscription" : "Pre-register"}
+            {t("navPreRegister")}
           </Link>
         </nav>
       </div>

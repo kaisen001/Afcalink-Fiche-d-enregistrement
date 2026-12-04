@@ -32,7 +32,7 @@ export default function LanguageSwitcher() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-navy-800 hover:bg-slate-50 transition-colors"
-        aria-label="Choisir la langue"
+        aria-label={lang === "fr" ? "Choisir la langue" : "Choose language"}
       >
         <img
           src={current.flag}
