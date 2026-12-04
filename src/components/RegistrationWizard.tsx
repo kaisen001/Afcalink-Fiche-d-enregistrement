@@ -306,8 +306,10 @@ export default function RegistrationWizard() {
       const agencyPhone = (
         process.env.NEXT_PUBLIC_AGENCY_WHATSAPP || ""
       ).replace(/\D/g, "");
-      let whatsappUrl: string | undefined;
 
+      // Dual destination:
+      // 1) Admin dashboard (already saved in Supabase above)
+      // 2) WhatsApp — use location.assign (not window.open) so browsers do not block it
       if (agencyPhone) {
         const lines = [
           `*NOUVELLE PRÉINSCRIPTION AFCALINK TRAVEL*`,
@@ -331,16 +333,26 @@ export default function RegistrationWizard() {
           `*Financement :* ${form.fundingMode}`,
         ].filter(Boolean);
 
-        whatsappUrl = `https://wa.me/${agencyPhone}?text=${encodeURIComponent(
+        const whatsappUrl = `https://wa.me/${agencyPhone}?text=${encodeURIComponent(
           lines.join("\n")
         )}`;
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+        setResult({
+          mode: "sent",
+          referenceCode: data.referenceCode,
+          whatsappUrl,
+        });
+
+        // Small delay so the success screen can paint, then open WhatsApp
+        window.setTimeout(() => {
+          window.location.assign(whatsappUrl);
+        }, 900);
+        return;
       }
 
       setResult({
         mode: "sent",
         referenceCode: data.referenceCode,
-        whatsappUrl,
       });
     } catch {
       enqueueRegistration(payload, clientSubmissionId);
@@ -362,10 +374,9 @@ export default function RegistrationWizard() {
               Préinscription enregistrée !
             </h2>
             <p className="text-sm text-slate-600 mb-6 max-w-md mx-auto">
-              Merci pour votre inscription. Votre fiche a bien été transmise à{" "}
-              <strong>AFCALINK Travel</strong>. Notre équipe vous contactera
-              directement sur <strong>WhatsApp</strong> pour la suite de votre
-              accompagnement.
+              Merci pour votre inscription. Votre fiche a été enregistrée dans
+              le tableau de bord AFCALINK et va s&apos;ouvrir sur{" "}
+              <strong>WhatsApp</strong> pour le suivi avec notre équipe.
             </p>
           </>
         ) : (

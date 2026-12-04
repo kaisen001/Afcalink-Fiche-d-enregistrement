@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Navbar from "@/components/Navbar";
+import SiteChrome from "@/components/SiteChrome";
 import { LanguageProvider } from "@/lib/i18n";
 import "./globals.css";
 
@@ -33,17 +33,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col antialiased">
         <LanguageProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <footer className="bg-navy-900 text-slate-300 text-sm py-6 mt-12">
-            <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-              <p>© {new Date().getFullYear()} AFCALINK Travel – Cameroun</p>
-              <p className="text-xs text-slate-400">
-                Accompagnement académique &amp; bourses d&apos;études – Chine,
-                Canada &amp; France
-              </p>
-            </div>
-          </footer>
+          <SiteChrome>{children}</SiteChrome>
         </LanguageProvider>
       </body>
     </html>
