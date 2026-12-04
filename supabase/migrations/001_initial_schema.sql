@@ -20,9 +20,9 @@ create type target_level as enum (
 );
 
 create type funding_mode as enum (
-  'bourse_complete',
   'bourse_partielle',
-  'autofinancement'
+  'bourse_complete',
+  'bourse_totale'
 );
 
 create type passport_status as enum ('oui', 'non', 'en_cours');

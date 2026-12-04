@@ -37,9 +37,9 @@ const registrationSchema = z.object({
   desiredField: z.string().min(1, "Domaine souhaité requis"),
   targetDeparture: z.string().min(1, "Période de départ requise"),
   fundingMode: z.enum([
-    "bourse_complete",
     "bourse_partielle",
-    "autofinancement",
+    "bourse_complete",
+    "bourse_totale",
   ]),
 
   passport: z.enum(["oui", "non", "en_cours"]).optional().default("non"),

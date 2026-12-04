@@ -106,7 +106,7 @@ const INITIAL_DATA: RegistrationFormData = {
   targetDegree: "licence",
   desiredField: "",
   targetDeparture: "Mars 2027",
-  fundingMode: "bourse_complete",
+  fundingMode: "bourse_partielle",
   passport: "non",
   englishLevel: "debutant",
   frenchLevel: "courant",
@@ -754,9 +754,9 @@ export default function RegistrationWizard() {
                   }
                   className="input"
                 >
-                  <option value="bourse_complete">Bourse complète</option>
                   <option value="bourse_partielle">Bourse partielle</option>
-                  <option value="autofinancement">Autofinancement</option>
+                  <option value="bourse_complete">Bourse complète</option>
+                  <option value="bourse_totale">Bourse totale</option>
                 </select>
               </Field>
             </div>

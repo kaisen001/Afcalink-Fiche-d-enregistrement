@@ -7,9 +7,9 @@ export type TargetLevel =
   | "doctorat"
   | "autre";
 export type FundingMode =
-  | "bourse_complete"
   | "bourse_partielle"
-  | "autofinancement";
+  | "bourse_complete"
+  | "bourse_totale";
 export type PassportStatus = "oui" | "non" | "en_cours";
 export type LanguageLevel = "debutant" | "intermediaire" | "avance" | "courant";
 export type FollowUpStatus =

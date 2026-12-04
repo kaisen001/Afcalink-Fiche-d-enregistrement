@@ -738,7 +738,13 @@ export default function AdminDashboardPage() {
                   </p>
                   <p>
                     <span className="text-slate-500">Financement :</span>{" "}
-                    {selected.students?.funding_mode?.replace(/_/g, " ")}
+                    {{
+                      bourse_partielle: "Bourse partielle",
+                      bourse_complete: "Bourse complète",
+                      bourse_totale: "Bourse totale",
+                      autofinancement: "Autofinancement",
+                    }[selected.students?.funding_mode || ""] ||
+                      selected.students?.funding_mode?.replace(/_/g, " ")}
                   </p>
                 </div>
               </section>
