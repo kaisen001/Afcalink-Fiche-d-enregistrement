@@ -1,0 +1,17 @@
+{
+  "name": "AFCALINK Travel – Préinscription Étudiants",
+  "short_name": "AFCALINK",
+  "description": "Plateforme nationale de préinscription et d'orientation académique vers la Chine et le Canada.",
+  "start_url": "/inscription",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0B4A99",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
